@@ -1,7 +1,10 @@
 # Opioid shipments and overdose deaths after state prescribing regulations
 
 This Practical Data Science project compares Florida (2010) and Washington (2012)
-with three comparison states each over 2006–2015. The
+with three comparison states each over 2006–2015. Comparison states are chosen
+by how closely they tracked each treated state before its policy
+(`src/select_controls.py`): Tennessee, California and Arizona for Florida, and
+Massachusetts, Connecticut and Wisconsin for Washington. The
 [stakeholder memo](reports/policy_memo.pdf) contains the results. The
 [analysis design](reports/analysis_design.md) records outcome definitions, data
 limitations, and the rationale for the comparison groups.
@@ -28,11 +31,21 @@ python -m unittest discover -s tests
 
 The analysis panel contains one row per harmonized county and year. The build
 also writes a local CSV for the trend CLI and a small audit of unmatched ARCOS
-names. The plot script writes annual means, counts and standard errors in
-`reports/annual_trends.csv`, event-time differences relative to year −1 in
-`reports/event_contrasts.csv`, and the all-intent suppression sensitivity in
-`reports/mortality_bounds.csv`. Suppressed overdose categories remain missing
-in the county panel.
+names. The plot script ranks candidate control states
+(`reports/control_selection.csv`), fits the pre/post and difference-in-differences
+regressions (`src/did_regression.py`) and writes:
+
+- `reports/figures/difference_in_differences.png` and `pre_post.png`: fitted
+  pre- and post-policy lines with 95% county-clustered confidence bands;
+- `reports/did_estimates.csv`: county fixed-effects estimates of the pre-trend
+  gap, level change, slope change and the 2- and 3-year difference-in-differences,
+  for the pre-trend matched controls and the regional sensitivity controls;
+- `reports/fitted_lines.csv`, `reports/annual_trends.csv` (yearly means, counts
+  and standard errors), `reports/event_contrasts.csv` (changes relative to
+  year −1) and `reports/mortality_bounds.csv` (all-intent suppression bounds).
+
+Suppressed overdose categories remain missing in the county panel. The memo PDF
+is printed from `reports/policy_memo.html` with headless Chrome.
 
 ## Rebuild the intermediate tables
 
