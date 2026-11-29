@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Opioid shipments and overdose deaths after state prescribing regulations</title>
+<style>
+  @page { size: letter; margin: .68in .72in; }
+  body { color: #202a33; font: 11.5pt/1.42 Georgia, serif; margin: 0 auto; max-width: 7.1in; }
+  section + section { break-before: page; }
+  h1, h2, h3, .label, table, figcaption, .meta { font-family: Arial, sans-serif; }
+  .label { color: #126782; font-size: 10pt; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+  h1 { font-size: 28pt; line-height: 1.12; margin: 12pt 0 10pt; }
+  h2 { font-size: 19pt; line-height: 1.18; margin: 9pt 0 11pt; }
+  h3 { font-size: 12pt; margin: 16pt 0 4pt; }
+  p { margin: 0 0 10pt; }
+  .meta { font-size: 10pt; color: #47545e; border-bottom: 1px solid #b6c5ca; padding-bottom: 9pt; margin-bottom: 16pt; }
+  figure { margin: 8pt 0 12pt; break-inside: avoid; }
+  img { width: 100%; display: block; }
+  figcaption { color: #47545e; font-size: 9.4pt; line-height: 1.35; margin-top: 5pt; }
+  table { border-collapse: collapse; width: 100%; font-size: 10pt; line-height: 1.35; margin: 10pt 0 13pt; }
+  th, td { border-bottom: 1px solid #ccd5d9; text-align: left; padding: 7pt 5pt; }
+  th { color: #126782; }
+  a { color: #126782; }
+  @media screen { body { padding: 24px; } }
+</style>
+<section>
+  <div class="label">Data science memo</div>
+  <h1>Opioid shipments and overdose deaths after state prescribing regulations</h1>
+  <div class="meta">Florida and Washington · County-level evidence, 2006–2015</div>
+
+  <h3>Executive summary</h3>
+  <p>Florida’s opioid shipments fell sharply after its 2010 intervention relative to three Southeastern comparison states. In 2013, Florida’s average county shipment rate had fallen by 189 morphine milligram equivalents (MME) per resident from 2009, while the comparison counties had risen by 134. Washington’s shipments fell after its 2012 rule, but its Western comparison counties soon saw declines of similar size. In 2014, the difference between their changes from 2011 was just 5 MME per resident.</p>
+  <p>Mortality results are less clear. Among counties with reportable unintentional overdose deaths, Florida’s rate declined more than its comparison group in 2013, and the difference narrowed by 2015. Washington showed little relative movement in 2013. Plausible values for suppressed deaths can reverse the direction of the all-intent comparisons in both states. Because the shipment trends were already different before the policies, the findings describe changes around implementation and leave the causal effect uncertain.</p>
+
+  <h3>Decision for state public health officials</h3>
+  <p>Track retail opioid supply and overdose deaths as separate outcomes. Florida’s shipment decline warrants a closer evaluation of its phased enforcement. For Washington, the shared regional decline makes statewide shipments alone a weak measure of the rule’s impact. Before attributing changes in fatalities to either policy, obtain a mortality series with broader coverage, such as counts pooled over larger areas or longer time windows.</p>
+
+  <table>
+    <thead><tr><th>Case and comparison</th><th>Relative change in shipments</th><th>Relative change in reported unintentional deaths</th></tr></thead>
+    <tbody>
+      <tr><td>Florida, 2009 to 2013</td><td>−324 MME per resident</td><td>−2.50 per 100,000</td></tr>
+      <tr><td>Washington, 2011 to 2014</td><td>+5 MME per resident</td><td>−2.11 per 100,000</td></tr>
+    </tbody>
+  </table>
+  <p>Relative change subtracts the change in comparison counties from the change in treated counties. These comparisons use the last full pre-policy year as a common starting point.</p>
+</section>
+
+<section>
+  <div class="label">Comparative results</div>
+  <h2>Florida’s shipment gap reversed. Washington’s narrowed briefly.</h2>
+  <figure>
+    <img src="figures/difference_in_differences.png" alt="Four event-time plots comparing Florida and Washington with their respective control counties for shipments and mortality">
+    <figcaption><strong>Figure 1.</strong> Average observed county rates for Florida versus Alabama, North Carolina and South Carolina, and for Washington versus California, Colorado and Oregon. Year zero marks implementation. Shading is one descriptive standard error across observed counties.</figcaption>
+  </figure>
+  <p><strong>Florida.</strong> From 2006 to 2009, Florida’s county average increased by 219 MME per resident, compared with 92 in the comparison counties. The gap widened further in 2010 and reversed after 2011, when enforcement and dispensing restrictions intensified. In 2013, the change in reported unintentional deaths was 2.50 per 100,000 lower in Florida than in comparison counties. The difference was 1.43 lower by 2015.</p>
+  <p><strong>Washington.</strong> Shipments moved below the comparison trend in 2012, with a relative change of −66 MME per resident from 2011. By 2014 the two groups had fallen by about 85 and 90 MME per resident, respectively. Reported unintentional deaths changed by a similar amount in the two groups in 2013, then diverged in 2014. The pre-policy differences in shipment trends weaken the case for treating the comparisons as estimates of the regulations’ effects.</p>
+</section>
+
+<section>
+  <div class="label">Evidence and limitations</div>
+  <h2>What the county data can establish</h2>
+  <h3>Regional comparisons account for some shared changes</h3>
+  <p>Both sets of comparison states are geographically closer to the treated state than a national benchmark and supply observed data for both outcomes throughout the study. Local conditions and opioid policies still differed. Oregon’s prescription monitoring changes are one example. The curves also show different pre-policy shipment trajectories, so the relative changes can reflect trends that preceded the policies. The bands describe variation in the county means and cannot measure uncertainty about the effect of a policy assigned to a whole state.</p>
+
+  <h3>Suppression leaves the mortality trend uncertain</h3>
+  <p>CDC WONDER withholds small death counts by cause, and the export omits zero counts. Between 31 and 38 of Florida’s 67 counties and between 15 and 17 of Washington’s 39 counties had reportable unintentional counts in a given year. The observed averages therefore reflect changes in which counties appear as well as changes within those counties. For the all-intent check, we restricted attention to counties reporting unintentional counts every year and allowed each missing suicide, homicide or undetermined count to range from zero to nine. Appendix B shows how much the averages can move under those assumptions.</p>
+
+  <h3>Shipments proxy prescribing and measure where products were delivered</h3>
+  <p>DEA ARCOS counts shipments to buyers. The analysis uses retail pharmacy and practitioner sales, expressed in MME per resident. Patients can cross county and state lines, and buyers can serve nonresidents. The mortality series covers drug overdoses regardless of whether the drug was prescribed. For the year of Florida’s intervention, we checked the two Census population vintages. Substituting the earlier vintage changed the Florida–control shipment gap by about 0.09 MME per resident.</p>
+
+  <h3>Sources</h3>
+  <p>The analysis uses DEA ARCOS public shipment records, the course’s extract of CDC WONDER underlying cause of death data, and U.S. Census Bureau population estimates. The project’s <a href="analysis_design.md">analysis design</a> documents the county crosswalk, coverage, and comparison-state choices.</p>
+</section>
+
+<section>
+  <div class="label">Appendix A</div>
+  <h2>Pre/post comparisons in treated counties</h2>
+  <figure>
+    <img src="figures/pre_post.png" alt="Four pre/post charts showing Florida and Washington shipment and death rates">
+    <figcaption><strong>Figure A1.</strong> Observed county means for each treated state. The dashed line is the policy year. Shading represents one descriptive standard error.</figcaption>
+  </figure>
+  <p>Treated-only trends show Florida’s pronounced shipment peak around implementation and Washington’s more gradual decline. The comparative analysis in Figure 1 shows which of those changes also appeared in comparison counties.</p>
+
+</section>
+<section>
+  <div class="label">Appendix B</div>
+  <h2>All-intent overdose mortality</h2>
+  <figure>
+    <img src="figures/mortality_bounds.png" alt="All-intent overdose mortality bounds for the Florida and Washington comparisons">
+    <figcaption><strong>Figure B1.</strong> Possible county-average all-intent rates under the suppression rule. Shading represents the range between suppression endpoints. Florida has 27 treated and 35 comparison counties in this cohort. Washington has 12 treated and 42 comparison counties.</figcaption>
+  </figure>
+  <p>The relative all-intent change from the pre-policy baseline through 2013 could range from −24.52 to +16.27 per 100,000 in Florida. Washington’s range through 2014 was −18.19 to +14.15. These endpoints leave the direction unresolved even among consistently reporting counties.</p>
+</section>
+</html>
