@@ -4,3 +4,4 @@ __pycache__/
 .DS_Store
 .venv/
 data/test/
+data/analysis/county_year.csv
