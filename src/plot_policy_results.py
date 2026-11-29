@@ -9,12 +9,14 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 from build_panel import CAUSES
+from did_regression import estimates, fitted_lines
+from select_controls import choose_controls, rank_candidates
 from summarize_policy_trends import OUTCOMES, POLICY_YEARS, summarize
 
-CASES = {
-    "12": ("Florida", ("01", "37", "45"), "Alabama, North Carolina, South Carolina"),
-    "53": ("Washington", ("06", "08", "41"), "California, Colorado, Oregon"),
-}
+NAMES = {"12": "Florida", "53": "Washington"}
+# Regional comparison groups used in the first draft, kept as a sensitivity check.
+REGIONAL = {"12": ("01", "37", "45"), "53": ("06", "08", "41")}
+HORIZONS = (2, 3)
 LABELS = ("Retail shipments\n(MME mg per resident)",
           "Reported unintentional overdose deaths\n(per 100,000 residents)")
 COLORS = {"treated": "#126782", "control": "#a64629"}
@@ -27,23 +29,30 @@ def decorate(ax, title, ylabel):
     ax.spines[["top", "right"]].set_visible(False)
 
 
-def draw_trends(tables, output, comparative):
+def draw_trends(tables, lines, cases, output, comparative):
     fig, axes = plt.subplots(2, 2, figsize=(12, 8), layout="constrained")
-    for row, (state, (name, _, controls)) in enumerate(CASES.items()):
+    for row, (state, (name, _, controls)) in enumerate(cases.items()):
         for col, (outcome, ylabel) in enumerate(zip(OUTCOMES, LABELS)):
             ax = axes[row, col]
-            data = tables[state].loc[lambda x: x.outcome.eq(outcome)]
+            means = tables[state].loc[lambda x: x.outcome.eq(outcome)]
+            fits = lines[state, outcome]
             groups = ("treated", "control") if comparative else ("treated",)
             for group in groups:
-                series = data[data.group.eq(group)].sort_values("event_year")
-                x, y, se = (series[c].to_numpy(dtype=float)
-                            for c in ("event_year", "mean", "standard_error"))
-                ax.plot(x, y, marker="o", ms=4, color=COLORS[group],
-                        label=name if group == "treated" else controls)
-                ax.fill_between(x, y - se, y + se, color=COLORS[group], alpha=.18)
+                label = name if group == "treated" else controls
+                points = means[means.group.eq(group)]
+                ax.scatter(points.event_year, points["mean"].astype(float), s=14,
+                           color=COLORS[group], alpha=.55, zorder=3)
+                for _, seg in fits[fits.group.eq(group)].groupby("post"):
+                    seg = seg.sort_values("event_year")
+                    ax.plot(seg.event_year, seg.fit, color=COLORS[group], lw=2, label=label)
+                    ax.fill_between(seg.event_year, seg.lower, seg.upper, color=COLORS[group], alpha=.18)
+                    label = None
             decorate(ax, f"{name} ({POLICY_YEARS[state]})", ylabel)
             ax.legend(frameon=False, fontsize=8)
-    fig.suptitle("Treated and comparison counties" if comparative else "Treated counties before and after")
+    title = ("Difference-in-differences: treated and comparison counties" if comparative
+             else "Pre/post: treated counties")
+    fig.suptitle(f"{title}\nLines: OLS fit before and after the policy; shading: 95% CI "
+                 "(county-clustered); dots: yearly county means")
     fig.savefig(output, dpi=160)
     plt.close(fig)
 
@@ -68,9 +77,9 @@ def balanced_mortality(panel, state, controls):
     return summary
 
 
-def draw_bounds(bounds, output):
+def draw_bounds(bounds, cases, output):
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.4), layout="constrained")
-    for ax, (state, (name, _, controls)) in zip(axes, CASES.items()):
+    for ax, (state, (name, _, controls)) in zip(axes, cases.items()):
         for group, data in bounds[state].groupby("group"):
             data = data.sort_values("event_year")
             ax.fill_between(data.event_year, data.low.astype(float), data.high.astype(float),
@@ -117,17 +126,32 @@ def main():
     args.outdir.mkdir(parents=True, exist_ok=True)
     figures = args.outdir / "figures"
     figures.mkdir(exist_ok=True)
-    tables = {}
-    bounds = {}
-    for state, (_, controls, _) in CASES.items():
+    state_names = panel.drop_duplicates("state_fips").set_index("state_fips")["state_name"]
+    pd.concat([rank_candidates(panel, state) for state in NAMES]).assign(
+        state_name=lambda x: x.state_fips.map(state_names)
+    ).to_csv(args.outdir / "control_selection.csv", index=False)
+    cases = {}
+    for state, name in NAMES.items():
+        controls = choose_controls(panel, state)
+        cases[state] = (name, controls, ", ".join(state_names[c] for c in controls))
+    tables, bounds, lines, rows = {}, {}, {}, []
+    for state, (_, controls, _) in cases.items():
         tables[state] = pd.DataFrame(summarize(csv_path, state, controls))
         bounds[state] = balanced_mortality(panel, state, controls)
+        for outcome in OUTCOMES:
+            lines[state, outcome] = fitted_lines(panel, state, controls, outcome)
+            for control_set, pool in (("pre-trend matched", controls), ("regional", REGIONAL[state])):
+                for row in estimates(panel, state, pool, outcome, HORIZONS):
+                    rows.append({"control_set": control_set, **row})
     pd.concat(tables.values()).to_csv(args.outdir / "annual_trends.csv", index=False)
     pd.concat(bounds.values()).to_csv(args.outdir / "mortality_bounds.csv", index=False)
+    pd.DataFrame(rows).to_csv(args.outdir / "did_estimates.csv", index=False)
+    pd.concat([df.assign(policy_state_fips=s, outcome=o) for (s, o), df in lines.items()]).to_csv(
+        args.outdir / "fitted_lines.csv", index=False)
     contrasts(tables, bounds).to_csv(args.outdir / "event_contrasts.csv", index=False)
-    draw_trends(tables, figures / "difference_in_differences.png", comparative=True)
-    draw_trends(tables, figures / "pre_post.png", comparative=False)
-    draw_bounds(bounds, figures / "mortality_bounds.png")
+    draw_trends(tables, lines, cases, figures / "difference_in_differences.png", comparative=True)
+    draw_trends(tables, lines, cases, figures / "pre_post.png", comparative=False)
+    draw_bounds(bounds, cases, figures / "mortality_bounds.png")
 
 
 if __name__ == "__main__":
