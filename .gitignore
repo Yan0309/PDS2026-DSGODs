@@ -5,3 +5,5 @@ __pycache__/
 .venv/
 data/test/
 data/analysis/county_year.csv
+data/intermediate/population_checks.txt
+data/intermediate/population_2010_comparison.csv
