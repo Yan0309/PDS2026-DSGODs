@@ -1,0 +1,6 @@
+buyer_state,buyer_county,year,mme_mg,mme_mg_with_hosp,mme_mg_with_bupe,n_transactions,county_fips
+CT,ANDERSON,2007,217.944,217.944,217.944,1,
+CT,ANDERSON,2011,105.945,105.945,105.945,3,
+MT,BURLINGTON,2013,0.0,0.0,2086.875,0,
+MT,BURLINGTON,2014,0.0,0.0,1739.0625,0,
+MT,BURLINGTON,2015,0.0,0.0,5217.1875,0,

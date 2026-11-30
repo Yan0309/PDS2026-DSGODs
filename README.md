@@ -1,46 +1,78 @@
-# PDS2026-DSGODs
+# Opioid shipments and overdose deaths after state prescribing regulations
 
-## Policy trend summaries
+This Practical Data Science project compares Florida (2010) and Washington (2012)
+with three comparison states each over 2006–2015. Comparison states are chosen
+by how closely they tracked each treated state before its policy
+(`src/select_controls.py`): Tennessee, California and Arizona for Florida, and
+Massachusetts, Connecticut and Wisconsin for Washington. The
+[stakeholder memo](reports/policy_memo.pdf) contains the results. The
+[analysis design](reports/analysis_design.md) records outcome definitions, data
+limitations, and the rationale for the comparison groups.
 
-This step supports the treated-only pre/post plots and the treated-versus-control
-plots for Florida (2010) and Washington state (2012). Run it after building the
-harmonized county-year panel.
+## Reproduce the results
 
-Provide a UTF-8 CSV with these columns and one row per county and year:
-
-| Column | Definition |
-| --- | --- |
-| `county_fips` | Harmonized five-digit county FIPS, including leading zeros |
-| `year` | Calendar year, 2006–2015 |
-| `shipments_per_capita` | Annual shipment volume divided by county-year population |
-| `overdose_deaths_per_100k` | Annual overdose deaths divided by county-year population, multiplied by 100,000 |
-
-Use a blank value for an unobserved outcome, including a suppressed annual
-mortality count. Retain the county-year row so the output can report coverage.
-A recorded zero stays in the calculation. The upstream mortality cleaning step
-should document the suppression strategy used for the final analysis.
-
-Requires Python 3.10 or later. Set `CONTROL_1`, `CONTROL_2`, and `CONTROL_3` to
-distinct two-digit FIPS codes for the comparison states chosen for each case.
-The team should justify those choices and inspect pre-policy trends for both
-outcomes. Rerun with `--treated 53` and a separate output path for Washington.
+Use Python 3.10 or later with Git LFS installed. From the repository root:
 
 ```bash
-python src/summarize_policy_trends.py \
-  --panel data/analysis/county_year.csv \
-  --treated 12 --controls "$CONTROL_1" "$CONTROL_2" "$CONTROL_3" \
-  --out data/analysis/florida_trends.csv
+git lfs install
+git lfs pull
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+python src/build_panel.py \
+  data/intermediate/population_county_year.parquet \
+  data/intermediate/arcos_county_year.parquet \
+  data/intermediate/mortality_county_year.parquet \
+  data/intermediate/census_states.txt data/analysis/county_year.parquet
+python src/plot_policy_results.py
+python -m unittest discover -s tests
 ```
 
-The output contains one row per outcome, year, and group. Plot `mean` against
-`event_year` with bands of mean ± one `standard_error`. Each observed county has
-equal weight, so larger control states contribute more counties. The standard
-error is descriptive (sample SD divided by the square root of the observed
-county count). Use `counties_observed` and `counties_in_panel` to check changes in
-coverage. A group with fewer than two observations has a blank standard error.
+The analysis panel contains one row per harmonized county and year. The build
+also writes a local CSV for the trend CLI and a small audit of unmatched ARCOS
+names. The plot script ranks candidate control states
+(`reports/control_selection.csv`), fits the pre/post and difference-in-differences
+regressions (`src/did_regression.py`) and writes:
 
-Use the treated rows for the pre/post figure and both groups for the
-difference-in-differences figure. Treat event year zero as the implementation
-year when interpreting Florida's annual data.
+- `reports/figures/difference_in_differences.png` and `pre_post.png`: fitted
+  pre- and post-policy lines with 95% county-clustered confidence bands;
+- `reports/did_estimates.csv`: county fixed-effects estimates of the pre-trend
+  gap, level change, slope change and the 2- and 3-year difference-in-differences,
+  for the pre-trend matched controls and the regional sensitivity controls;
+- `reports/fitted_lines.csv`, `reports/annual_trends.csv` (yearly means, counts
+  and standard errors), `reports/event_contrasts.csv` (changes relative to
+  year −1) and `reports/mortality_bounds.csv` (all-intent suppression bounds).
 
-Run the synthetic regression checks with `python -m unittest discover -s tests`.
+Suppressed overdose categories remain missing in the county panel. The memo PDF
+is printed from `reports/policy_memo.html` with headless Chrome.
+
+## Rebuild the intermediate tables
+
+Keep input archives and Census CSVs in the team's shared raw-data directory.
+The example below uses a local `data/raw/` directory. The course
+[project description](PDS_ProjectSummary.pdf) links the ARCOS archive and CDC
+WONDER extract. Population inputs are the Census
+[2000–2010 intercensal estimates](https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/county/co-est00int-tot.csv)
+and [Vintage 2019 estimates](https://www2.census.gov/programs-surveys/popest/datasets/2010-2019/counties/totals/co-est2019-alldata.csv).
+The bundled state abbreviation lookup comes from the
+[Census state reference](https://www2.census.gov/geo/docs/reference/state.txt).
+
+```bash
+python src/build_population.py \
+  --intercensal data/raw/co-est00int-tot.csv \
+  --vintage2019 data/raw/co-est2019-alldata.csv --outdir data/intermediate
+python src/build_mortality.py data/raw/US_VitalStatistics.zip \
+  data/intermediate/mortality_county_year.parquet
+python src/arcos_chunks.py data/raw/arcos_all.zip \
+  data/intermediate/arcos_aggregated.parquet
+python src/arcos_filter.py
+```
+
+The ARCOS ZIP is about 17.7 GB compressed and 245 GB expanded. The reader
+streams the TSV member directly, projects the needed columns, and aggregates
+500,000 transactions at a time. The rolling reduction retains grouped sums
+and at most seven reduced chunks between reductions. Add a third positional
+argument such as `500000` for a smoke run and use a separate output path for
+that run. The committed ARCOS intermediates originated in
+[PR #4](https://github.com/Yan0309/PDS2026-DSGODs/pull/4).
