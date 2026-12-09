@@ -13,7 +13,8 @@ downward shift in the treated line relative to comparison counties after
 similar pre-policy trends. Mortality could fall if fewer people are exposed
 or stay flat or rise if people substitute other drugs. Continuing relative
 pre-policy movements would give weaker evidence of a policy effect. The
-appendix shows treated-only trends and sensitivity to mortality suppression.
+appendix shows treated-only trends and how much of each state the mortality
+sample covers.
 
 ## What one row represents
 
@@ -33,15 +34,42 @@ county equivalents. ARCOS covers 2006–2019 and the course CDC archive covers
   pipeline also retains two broader shipment totals. See
   [PR #4](https://github.com/Yan0309/PDS2026-DSGODs/pull/4) for filter decisions.
 - **Deaths.** CDC WONDER categories D1–D4 cover unintentional, suicide,
-  homicide and undetermined drug poisonings. The main figures use reported
-  unintentional deaths (D1), the best-covered overdose category, divided by
-  population and multiplied by 100,000. The resulting averages describe
-  reporting counties. The all-intent sensitivity uses counties with D1
-  observed all ten years. For each absent remaining cause category, it
-  computes the low and high endpoints implied by 0–9 possible deaths.
-  The endpoints are calculated scenarios and are never substituted into
-  the observed mortality column. The range addresses count suppression in
-  that cohort and leaves selection into the cohort unresolved.
+  homicide and undetermined drug poisonings. The outcome is unintentional
+  drug overdose deaths (D1), the largest and best-reported category, per
+  100,000 residents. The panel keeps suppressed counts missing.
+
+### Handling suppressed death counts
+
+CDC WONDER withholds any county-year count below 10 and omits zeros, so a
+county appears in the death data only in years when it had at least 10
+unintentional overdose deaths. Two tempting fixes are both invalid:
+
+- **Averaging whichever counties report each year** (our first draft). As
+  deaths rise, more counties cross the threshold and enter the average, and
+  they enter *because* their deaths rose. The yearly average then moves for
+  reasons unrelated to any policy, and differently in states with many small
+  counties.
+- **Filling the gaps** with 0, 10, the mean, or a 0–9 range (our first draft's
+  appendix). Each of these invents data the CDC chose not to publish.
+
+We instead use a **fixed sample of counties that report a count in every
+year 2006–2015** (`src/mortality_sample.py`). For these counties the rate is
+exact every year, and the same counties are compared before and after each
+policy, so nothing enters or leaves the sample. Nothing is imputed. The cost
+is that the sample is mostly larger counties, so the mortality results
+describe where most people live, not every county. Coverage in 2010
+(`reports/mortality_coverage.csv`):
+
+| State | Counties in sample | Share of population | Share of reported deaths |
+| --- | --- | --- | --- |
+| Florida | 27 of 67 | 87% | 95% |
+| Washington | 12 of 39 | 84% | 95% |
+| Tennessee / California / Arizona | 7 / 29 / 5 | 45% / 94% / 87% | 60% / 96% / 92% |
+| Massachusetts / Connecticut / Wisconsin | 9 / 5 / 7 | 94% / 88% / 44% | 96% / 88% / 84% |
+| Alabama / North Carolina / South Carolina | 5 / 18 / 12 | 34% / 55% / 64% | 48% / 65% / 89% |
+| California / Colorado / Oregon | 29 / 7 / 6 | 94% / 67% / 66% | 96% / 87% / 88% |
+
+Shipment outcomes are unaffected and use every county.
 
 The panel starts with all Census county-years. ARCOS keys come from matching
 state and normalized county names against the Census reference. For identical
@@ -65,24 +93,24 @@ ranking in `reports/control_selection.csv`) instead of by geography alone.
 1. **Candidate pool.** All other states and DC, excluding Alaska (county
    changes), the two policy states, and Texas, whose own prescribing
    regulation took effect in January 2007 inside our study window.
-2. **Eligibility.** At least five counties with a reported unintentional
-   overdose count in every pre-policy year, so that the mortality pre-trend
-   can also be checked.
+2. **Eligibility.** At least five counties in the fixed mortality sample
+   (reporting a count in every year 2006–2015), so that the state contributes
+   to the mortality comparison and its pre-trend can be checked.
 3. **Ranking.** For each candidate we take the yearly county-mean shipments
    per resident over the pre-policy years (2006–2009 for Florida, 2006–2011
    for Washington), subtract the state's own pre-period mean, and compute the
    root-mean-square distance to the treated state's demeaned path. Removing
    the mean allows level differences and scores only differences in slope
    and shape. Shipments drive the ranking because they are observed for
-   nearly every county, while reported mortality covers only a minority.
+   nearly every county, while the mortality sample covers fewer counties.
 4. **Selection.** The three closest eligible states, the minimum the project
    requires. Adding the next-ranked states would increase the sample but
    would add states whose pre-policy trends fit less well.
 
 | Treated state | Selected controls (rank) | Pre-trend gap in shipments, b3 (MME per resident per year) | Pre-trend gap in mortality, b3 (per 100,000 per year) |
 | --- | --- | --- | --- |
-| Florida (pre-period slope +70 MME/yr) | Tennessee (1), California (2), Arizona (3) | +7.0 (SE 11.9, p = 0.56) | +0.22 (SE 0.38, p = 0.56) |
-| Washington (pre-period slope +10 MME/yr) | Massachusetts (1), Connecticut (2), Wisconsin (3) | −10.9 (SE 7.8, p = 0.16) | +0.08 (SE 0.26, p = 0.77) |
+| Florida (pre-period slope +70 MME/yr) | Tennessee (1), California (2), Arizona (3) | +7.0 (SE 11.9, p = 0.56) | +0.32 (SE 0.40, p = 0.43) |
+| Washington (pre-period slope +10 MME/yr) | Massachusetts (1), Connecticut (2), Wisconsin (3) | −10.9 (SE 7.8, p = 0.16) | +0.27 (SE 0.26, p = 0.29) |
 
 The b3 column is the estimated difference between treated and control
 pre-policy slopes from the county fixed-effects regression below. For both
@@ -97,12 +125,13 @@ California, Colorado and Oregon grew 34 MME per year faster than Washington
 Caveats the stakeholder should know:
 
 - Matching on pre-trends does not guarantee that the comparison states had
-  no shocks of their own after the policy date. Tennessee, Arizona and the
-  Northeastern controls saw overdose deaths rise steeply after 2012 as heroin
-  and later fentanyl spread. That rise widens the mortality gap without any
-  change in Florida or Washington, and the mortality results change sharply
-  when the regional controls are used instead. We therefore report the
-  mortality comparison as fragile.
+  no shocks of their own after the policy date. Massachusetts and Connecticut
+  saw overdose deaths nearly double after 2012 as heroin and then fentanyl
+  spread. That rise produces Washington's large relative mortality decline
+  (−10.1 per 100,000) without any change in Washington; against Western
+  neighbours the estimate is −0.3. We therefore call Washington's mortality
+  result inconclusive. Florida's relative mortality decline is similar with
+  both comparison groups (−3.8 and −3.0 per 100,000).
 - The selected states are not geographic neighbours. Every state adopted some
   opioid measures in this period (for example prescription monitoring
   programs), so the comparison is against "typical policy change elsewhere",
@@ -137,7 +166,7 @@ how certain we can be about a state-level policy effect.
 | --- | --- | --- |
 | Population | Validated denominator by FIPS and year | Yan opened PR #3. Jacey reviewed it. |
 | ARCOS ingestion | Aggregate shipment totals by state, county name and year | Yan opened PR #4. Jacey reviewed and merged it. |
-| Mortality and panel | CDC county–year counts, county crosswalk, population-based rates | See local branch commits for the implementations. |
+| Mortality, panel and analysis | CDC county–year counts, county crosswalk, rates, control selection, regressions, memo | Jacey opened PR #5 and PR #6. |
 | Analysis and memo | Control selection, fitted pre/post and difference-in-differences panels, regression estimates, and results for the stakeholder | The reusable trend helper originated in Jacey's PR #2. Alissa and Yan reviewed it. |
 
 This retrospective record documents the current implementation and confirmed
