@@ -1,6 +1,7 @@
 """Produce event-time charts and descriptive contrasts from the county panel."""
 
 import argparse
+import tempfile
 from pathlib import Path
 
 import matplotlib
@@ -8,8 +9,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from build_panel import CAUSES
 from did_regression import estimates, fitted_lines
+from mortality_sample import coverage, restrict_mortality
 from select_controls import choose_controls, rank_candidates
 from summarize_policy_trends import OUTCOMES, POLICY_YEARS, summarize
 
@@ -18,7 +19,9 @@ NAMES = {"12": "Florida", "53": "Washington"}
 REGIONAL = {"12": ("01", "37", "45"), "53": ("06", "08", "41")}
 HORIZONS = (2, 3)
 LABELS = ("Retail shipments\n(MME mg per resident)",
-          "Reported unintentional overdose deaths\n(per 100,000 residents)")
+          "Unintentional overdose deaths per 100,000\n(counties reporting every year)")
+REGIONAL_NAMES = {"12": ("Alabama", "North Carolina", "South Carolina"),
+                  "53": ("California", "Colorado", "Oregon")}
 COLORS = {"treated": "#126782", "control": "#a64629"}
 
 
@@ -57,43 +60,35 @@ def draw_trends(tables, lines, cases, output, comparative):
     plt.close(fig)
 
 
-def balanced_mortality(panel, state, controls):
-    sample = panel[panel.state_fips.isin((state, *controls))].copy()
-    consistently_observed = sample.groupby("county_fips")["unintentional"].transform("count").eq(10)
-    sample = sample[consistently_observed].copy()
-    sample["group"] = sample.state_fips.where(sample.state_fips.eq(state), "control")
-    sample["group"] = sample["group"].replace(state, "treated")
-    # For this consistently observed cohort, bound each withheld non-D1
-    # category under the course data's count-suppression rule of 0 to 9.
-    observed = sample[CAUSES]
-    sample["low"] = observed.sum(axis=1) / sample.population * 100_000
-    sample["high"] = sample["low"] + observed.isna().sum(axis=1) * 9 / sample.population * 100_000
-    summary = sample.groupby(["group", "year"], as_index=False).agg(
-        low=("low", "mean"), high=("high", "mean"), counties=("county_fips", "size"),
-        d1=("overdose_deaths_per_100k", "mean")
-    )
-    summary["event_year"] = summary.year - POLICY_YEARS[state]
-    summary["policy_state_fips"] = state
-    return summary
-
-
-def draw_bounds(bounds, cases, output):
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.4), layout="constrained")
-    for ax, (state, (name, _, controls)) in zip(axes, cases.items()):
-        for group, data in bounds[state].groupby("group"):
-            data = data.sort_values("event_year")
-            ax.fill_between(data.event_year, data.low.astype(float), data.high.astype(float),
-                            color=COLORS[group], alpha=.25,
-                            label=name if group == "treated" else controls)
-            ax.plot(data.event_year, data.low.astype(float), color=COLORS[group], lw=1)
-        decorate(ax, f"{name} ({POLICY_YEARS[state]})", "All-intent deaths per 100,000")
-        ax.legend(frameon=False, fontsize=8)
-    fig.suptitle("All-intent overdose mortality bounds in consistently observed counties")
+def draw_robustness(estimates_table, cases, output):
+    """Three-year difference-in-differences under both comparison groups."""
+    did = estimates_table[estimates_table.quantity.eq("did_3y_after_vs_1y_before")]
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.2), sharey=True, layout="constrained")
+    for ax, outcome, title in zip(axes, OUTCOMES, (
+            "Retail shipments (MME mg per resident)",
+            "Unintentional overdose deaths per 100,000")):
+        rows = []
+        for state, (name, _, controls) in cases.items():
+            regional = ", ".join(REGIONAL_NAMES[state])
+            for control_set, label in (("pre-trend matched", f"{name} vs {controls}\n(matched on pre-policy trend)"),
+                                       ("regional", f"{name} vs {regional}\n(neighbouring states)")):
+                row = did[did.policy_state_fips.eq(state) & did.outcome.eq(outcome)
+                          & did.control_set.eq(control_set)].iloc[0]
+                rows.append((label, row.estimate, row.ci_lower, row.ci_upper,
+                             COLORS["treated"] if control_set == "pre-trend matched" else COLORS["control"]))
+        for y, (label, est, lo, hi, color) in enumerate(reversed(rows)):
+            ax.errorbar(est, y, xerr=[[est - lo], [hi - est]], fmt="o", color=color, capsize=3)
+        ax.set_yticks(range(len(rows)), [r[0] for r in reversed(rows)], fontsize=9)
+        ax.axvline(0, color="#54585f", lw=1, linestyle="--")
+        ax.set(title=title, xlabel="Treated minus comparison change\n(3 years after vs 1 year before the policy)")
+        ax.grid(axis="x", alpha=.2)
+        ax.spines[["top", "right"]].set_visible(False)
+    fig.suptitle("Do the estimates hold with a different comparison group?\nPoints: difference-in-differences estimate; bars: 95% CI (county-clustered); left of the dashed line = relative decline")
     fig.savefig(output, dpi=160)
     plt.close(fig)
 
 
-def contrasts(tables, bounds):
+def contrasts(tables):
     rows = []
     for state, table in tables.items():
         for outcome, data in table.groupby("outcome"):
@@ -101,17 +96,10 @@ def contrasts(tables, bounds):
             for event, result in values.iterrows():
                 change = result - values.loc[-1]
                 rows.append((state, outcome, event, change.treated, change.control,
-                             change.treated - change.control, None, None))
-        wide = bounds[state].pivot(index="event_year", columns="group")
-        base = wide.loc[-1]
-        for event, row in wide.iterrows():
-            low = row["low"]["treated"] - base["high"]["treated"] - row["high"]["control"] + base["low"]["control"]
-            high = row["high"]["treated"] - base["low"]["treated"] - row["low"]["control"] + base["high"]["control"]
-            rows.append((state, "all_intent_balanced_bounds", event, None, None, None,
-                         0 if event == -1 else low, 0 if event == -1 else high))
+                             change.treated - change.control))
     return pd.DataFrame(rows, columns=[
         "policy_state_fips", "outcome", "event_year", "treated_change",
-        "control_change", "difference_in_changes", "lower_bound", "upper_bound",
+        "control_change", "difference_in_changes",
     ])
 
 
@@ -121,8 +109,11 @@ def main():
     parser.add_argument("--outdir", type=Path, default=Path("reports"))
     args = parser.parse_args()
     panel = pd.read_parquet(args.panel)
-    csv_path = args.panel.with_suffix(".csv")
-    panel.to_csv(csv_path, index=False)
+    # Mortality uses only counties that report every year (see mortality_sample.py).
+    analysis = restrict_mortality(panel)
+    workdir = tempfile.TemporaryDirectory()
+    csv_path = Path(workdir.name) / "county_year_analysis.csv"
+    analysis.to_csv(csv_path, index=False)
     args.outdir.mkdir(parents=True, exist_ok=True)
     figures = args.outdir / "figures"
     figures.mkdir(exist_ok=True)
@@ -134,24 +125,26 @@ def main():
     for state, name in NAMES.items():
         controls = choose_controls(panel, state)
         cases[state] = (name, controls, ", ".join(state_names[c] for c in controls))
-    tables, bounds, lines, rows = {}, {}, {}, []
+    states = sorted({s for state, (_, c, _) in cases.items() for s in (state, *c, *REGIONAL[state])})
+    coverage(panel, states).to_csv(args.outdir / "mortality_coverage.csv", index=False)
+    tables, lines, rows = {}, {}, []
     for state, (_, controls, _) in cases.items():
         tables[state] = pd.DataFrame(summarize(csv_path, state, controls))
-        bounds[state] = balanced_mortality(panel, state, controls)
         for outcome in OUTCOMES:
             lines[state, outcome] = fitted_lines(panel, state, controls, outcome)
             for control_set, pool in (("pre-trend matched", controls), ("regional", REGIONAL[state])):
                 for row in estimates(panel, state, pool, outcome, HORIZONS):
                     rows.append({"control_set": control_set, **row})
+    workdir.cleanup()
+    estimates_table = pd.DataFrame(rows)
     pd.concat(tables.values()).to_csv(args.outdir / "annual_trends.csv", index=False)
-    pd.concat(bounds.values()).to_csv(args.outdir / "mortality_bounds.csv", index=False)
-    pd.DataFrame(rows).to_csv(args.outdir / "did_estimates.csv", index=False)
+    estimates_table.to_csv(args.outdir / "did_estimates.csv", index=False)
     pd.concat([df.assign(policy_state_fips=s, outcome=o) for (s, o), df in lines.items()]).to_csv(
         args.outdir / "fitted_lines.csv", index=False)
-    contrasts(tables, bounds).to_csv(args.outdir / "event_contrasts.csv", index=False)
+    contrasts(tables).to_csv(args.outdir / "event_contrasts.csv", index=False)
     draw_trends(tables, lines, cases, figures / "difference_in_differences.png", comparative=True)
     draw_trends(tables, lines, cases, figures / "pre_post.png", comparative=False)
-    draw_bounds(bounds, cases, figures / "mortality_bounds.png")
+    draw_robustness(estimates_table, cases, figures / "robustness.png")
 
 
 if __name__ == "__main__":

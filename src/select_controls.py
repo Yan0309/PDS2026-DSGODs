@@ -4,9 +4,10 @@ Rule (applied separately to Florida and Washington):
   1. Candidate pool: the 48 other states and DC, minus Alaska, both policy
      states, and Texas (its own prescribing rule took effect in January 2007,
      inside the study window).
-  2. Eligibility: at least MIN_MORTALITY_COUNTIES counties with a reported
-     unintentional overdose count in every pre-policy year, so the mortality
-     pre-trend can be checked as well.
+  2. Eligibility: at least MIN_MORTALITY_COUNTIES counties in the fixed
+     mortality sample (counties that report an unintentional overdose count in
+     every year 2006-2015; see mortality_sample.py), so the state contributes
+     to the mortality comparison and its pre-trend can be checked.
   3. Ranking: root-mean-square distance between the candidate's and the treated
      state's pre-policy path of county-mean shipments per resident, after
      removing each state's own pre-policy mean. Level differences are allowed
@@ -15,8 +16,9 @@ Rule (applied separately to Florida and Washington):
   4. The N_CONTROLS closest eligible states form the comparison group.
 
 Shipments drive the ranking because they are observed for nearly every county.
-Reported mortality covers few counties per state, so its pre-policy slope gap is
-reported for each candidate and checked afterwards with the pooled regression.
+The mortality sample covers fewer counties per state, so its pre-policy slope
+gap is reported for each candidate and checked afterwards with the pooled
+regression.
 
 Usage:
   python src/select_controls.py --panel data/analysis/county_year.parquet \
@@ -28,6 +30,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+from mortality_sample import restrict_mortality
 
 POLICY_YEARS = {"12": 2010, "53": 2012}
 EXCLUDED = {"02", "12", "53", "48"}  # Alaska, both policy states, Texas (2007 rule)
@@ -44,6 +48,7 @@ def _slope(years: pd.Series, values: pd.Series) -> float:
 def rank_candidates(panel: pd.DataFrame, treated: str) -> pd.DataFrame:
     """One row per candidate state with pre-policy trend diagnostics and a rank."""
     policy_year = POLICY_YEARS[treated]
+    panel = restrict_mortality(panel)
     pre = panel[panel["year"].between(FIRST_YEAR, policy_year - 1)]
     by_state = pre.groupby(["state_fips", "year"]).agg(
         shipments=("shipments_per_capita", "mean"),

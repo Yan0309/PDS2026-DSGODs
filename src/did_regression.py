@@ -12,6 +12,10 @@ Specification (2) of the project description, with event time t = year - policy 
   change b5, the slope change b7 and the difference-in-differences k years after
   the policy relative to one year before: (k + 1) b3 + b5 + k b7.
 
+Mortality is always estimated on the fixed sample of counties that report an
+unintentional overdose count in every year (mortality_sample.py), so the same
+counties are compared before and after the policy.
+
 Standard errors are clustered by county. Policy varies at the state level and
 there are only four states per comparison, so these are descriptive measures of
 precision rather than design-based inference about the policy.
@@ -21,6 +25,7 @@ import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 
+from mortality_sample import MORTALITY, restrict_mortality
 from summarize_policy_trends import POLICY_YEARS
 
 TERMS = ["T", "t", "tT", "post", "postT", "post_t", "post_tT"]
@@ -28,6 +33,8 @@ Z95 = 1.959964
 
 
 def prepare(panel: pd.DataFrame, treated: str, controls, outcome: str) -> pd.DataFrame:
+    if outcome == MORTALITY:
+        panel = restrict_mortality(panel)
     data = panel[panel["state_fips"].isin((treated, *controls)) & panel["year"].between(2006, 2015)]
     data = data.dropna(subset=[outcome]).copy()
     data["y"] = data[outcome].astype(float)
