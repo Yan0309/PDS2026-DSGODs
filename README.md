@@ -45,12 +45,14 @@ regressions (`src/did_regression.py`) and writes:
 - `reports/fitted_lines.csv`, `reports/annual_trends.csv` (yearly means, counts
   and standard errors), `reports/event_contrasts.csv` (changes relative to
   year −1) and `reports/mortality_coverage.csv` (how much of each state the
-  mortality sample covers).
+  mortality sample covers);
+- `reports/mortality_suppression_bounds.csv`: the all-county two-year
+  mortality contrast range implied by suppressed counts of 0–9.
 
 Suppressed overdose counts remain missing in the county panel and are never
 imputed. Mortality is analysed on the fixed set of counties that report a count
 in every year 2006–2015 (`src/mortality_sample.py`); see the analysis design for
-why. The memo PDF
+why and how the all-county sensitivity check complements it. The memo PDF
 is printed from `reports/policy_memo.html` with headless Chrome.
 
 ## Rebuild the intermediate tables

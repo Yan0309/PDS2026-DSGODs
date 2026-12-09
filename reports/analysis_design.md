@@ -42,22 +42,14 @@ county equivalents. ARCOS covers 2006–2019 and the course CDC archive covers
 
 CDC WONDER withholds any county-year count below 10 and omits zeros, so a
 county appears in the death data only in years when it had at least 10
-unintentional overdose deaths. Two tempting fixes are both invalid:
+unintentional overdose deaths. Annual averages over reporting counties can change as counties enter or leave
+the sample, even if the direction of each county’s change is unknown.
 
-- **Averaging whichever counties report each year** (our first draft). As
-  deaths rise, more counties cross the threshold and enter the average, and
-  they enter *because* their deaths rose. The yearly average then moves for
-  reasons unrelated to any policy, and differently in states with many small
-  counties.
-- **Filling the gaps** with 0, 10, the mean, or a 0–9 range (our first draft's
-  appendix). Each of these invents data the CDC chose not to publish.
-
-We instead use a **fixed sample of counties that report a count in every
-year 2006–2015** (`src/mortality_sample.py`). For these counties the rate is
-exact every year, and the same counties are compared before and after each
-policy, so nothing enters or leaves the sample. Nothing is imputed. The cost
-is that the sample is mostly larger counties, so the mortality results
-describe where most people live, not every county. Coverage in 2010
+The fitted mortality analysis keeps counties with published counts in every year
+2006–2015. A fixed sample removes changing composition across years but
+conditions on reporting after treatment. The results describe selected
+counties and may omit counties whose deaths fell below the threshold.
+Coverage in 2010
 (`reports/mortality_coverage.csv`):
 
 | State | Counties in sample | Share of population | Share of reported deaths |
@@ -68,6 +60,17 @@ describe where most people live, not every county. Coverage in 2010
 | Massachusetts / Connecticut / Wisconsin | 9 / 5 / 7 | 94% / 88% / 44% | 96% / 88% / 84% |
 | Alabama / North Carolina / South Carolina | 5 / 18 / 12 | 34% / 55% / 64% | 48% / 65% / 89% |
 | California / Colorado / Oregon | 29 / 7 / 6 | 94% / 67% / 66% | 96% / 87% / 88% |
+
+The all-county sensitivity check uses the raw two-year contrast at event
+years −1 and +3. Each observed count is exact and each suppressed D1 count
+can range from 0 to 9. After dividing by population, we average county rates
+within each group and year. To minimize the contrast we use lower endpoints
+for treated post and control pre and upper endpoints for treated pre and
+control post. The maximum reverses those endpoints. These are bounds from
+suppression alone, without imputing a count or adding sampling uncertainty.
+The analyzed states do not include the Bedford geography exception. All four
+ranges in `reports/mortality_suppression_bounds.csv` cross zero. The direction
+of the all-county relative change is therefore unresolved.
 
 Shipment outcomes are unaffected and use every county.
 
@@ -125,17 +128,12 @@ California, Colorado and Oregon grew 34 MME per year faster than Washington
 Caveats the stakeholder should know:
 
 - Matching on pre-trends does not guarantee that the comparison states had
-  no shocks of their own after the policy date. Massachusetts and Connecticut
-  saw overdose deaths nearly double after 2012 as heroin and then fentanyl
-  spread. That rise produces Washington's large relative mortality decline
-  (−10.1 per 100,000) without any change in Washington; against Western
+  no shocks of their own after the policy date. Mortality rose in Washington’s matched comparison group after 2012. That rise produces Washington's large relative mortality decline
+  (−10.1 per 100,000) while Washington’s own rate stayed roughly flat; against Western
   neighbours the estimate is −0.3. We therefore call Washington's mortality
   result inconclusive. Florida's relative mortality decline is similar with
   both comparison groups (−3.8 and −3.0 per 100,000).
-- The selected states are not geographic neighbours. Every state adopted some
-  opioid measures in this period (for example prescription monitoring
-  programs), so the comparison is against "typical policy change elsewhere",
-  not against no policy at all.
+- The selected states are not geographic neighbours. Comparison states could also change their opioid policies during the study period.
 - Counties are weighted equally, so states with many counties (Tennessee 95,
   Wisconsin 72) carry more weight than states with few (Connecticut 8,
   Massachusetts 14).

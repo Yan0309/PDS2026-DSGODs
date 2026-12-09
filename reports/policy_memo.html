@@ -40,11 +40,11 @@
       <dt>The problem</dt>
       <dd>Overdose deaths in the U.S. rose for over a decade, driven first by prescription opioids. States responded by restricting prescribing. Those rules could save lives by reducing the pills in circulation, or they could push people already dependent on opioids toward heroin and fentanyl, which are deadlier. A state deciding whether to adopt similar rules needs to know which happened.</dd>
       <dt>What we did</dt>
-      <dd>We measured what happened to opioid shipments and overdose deaths in every county of Florida (after its 2010 crackdown on pain clinics) and Washington (after its 2012 dosing rule). We compared each with three states that had been on the same trajectory before the policy but did not adopt it. Comparing with similar states separates the effect of the policy from national trends that hit every state at the same time.</dd>
+      <dd>We compared Florida’s 2010 pain-clinic crackdown and Washington’s 2012 prescribing rule with changes in three comparison states for each policy. We examined county-level opioid shipments and unintentional overdose deaths. The main death analysis uses counties with published counts in every study year.</dd>
       <dt>How this helps</dt>
-      <dd>The two policies are real-world tests of the kinds of regulation you are considering. Their results show what a similar rule can realistically be expected to achieve, and where the evidence is still too weak to rely on.</dd>
+      <dd>The comparisons help officials judge whether changes after each policy were larger than changes elsewhere at the same time.</dd>
       <dt>Main takeaway</dt>
-      <dd><strong>Relative to comparison states, Florida’s policy was followed by a large and robust drop in opioid supply (about a quarter of its 2009 level) and a drop in overdose deaths, with no sign of an offsetting rise in total overdose deaths. Washington’s rule shows no clear effect on either outcome.</strong> Aggressive enforcement aimed at “pill mills” appears to work. A dosing guideline for individual prescribers had a much smaller measurable effect.</dd>
+      <dd><strong>Florida’s shipments fell relative to both comparison groups. Its overdose death rate also fell relative to both groups among counties with consistently published counts. For all counties, suppressed death counts leave the direction uncertain. Washington’s estimates depend on the comparison group.</strong></dd>
     </dl>
   </div>
 
@@ -52,61 +52,55 @@
     <thead><tr><th>Change relative to comparison states, 3 years after vs 1 year before the policy</th><th>Opioid shipments<br>(MME per resident)</th><th>Unintentional overdose deaths<br>(per 100,000 residents)</th></tr></thead>
     <tbody>
       <tr><td><strong>Florida</strong> vs Tennessee, California, Arizona<br><em>main comparison: matched on pre-policy trend</em></td><td><strong>−232</strong> (−310 to −154)</td><td><strong>−3.8</strong> (−5.8 to −1.7)</td></tr>
-      <tr><td>Florida vs Alabama, North Carolina, South Carolina<br><em>check: neighbouring states</em></td><td>−224 (−293 to −154)</td><td>−3.0 (−5.0 to −0.9)</td></tr>
+      <tr><td>Florida vs Alabama, North Carolina, South Carolina<br><em>check: regional states</em></td><td>−224 (−293 to −154)</td><td>−3.0 (−5.0 to −0.9)</td></tr>
       <tr><td><strong>Washington</strong> vs Massachusetts, Connecticut, Wisconsin<br><em>main comparison: matched on pre-policy trend</em></td><td><strong>−60</strong> (−138 to +19)</td><td><strong>−10.1</strong> (−13.3 to −6.9)</td></tr>
-      <tr><td>Washington vs California, Colorado, Oregon<br><em>check: neighbouring states</em></td><td>+49 (−37 to +136)</td><td>−0.3 (−2.4 to +1.8)</td></tr>
+      <tr><td>Washington vs California, Colorado, Oregon<br><em>check: regional states</em></td><td>+49 (−37 to +136)</td><td>−0.3 (−2.4 to +1.8)</td></tr>
     </tbody>
   </table>
-  <p style="font-size:9.6pt">Negative numbers mean the treated state’s rate fell relative to its comparison states. Ranges are 95% confidence intervals. For scale, Florida shipped 947 MME per resident and recorded 15.5 unintentional overdose deaths per 100,000 in 2009. A result is credible only if it appears with both comparison groups: Florida’s do; Washington’s do not.</p>
+  <p style="font-size:9.6pt">Negative numbers mean the treated state’s rate fell relative to its comparison states. Parentheses show 95% county-clustered intervals. Death estimates cover consistently reporting counties. For scale, Florida shipped 947 MME per resident and recorded 15.5 unintentional overdose deaths per 100,000 in 2009.</p>
 </section>
 
 <section>
   <div class="label">Approach</div>
-  <h2>How we separated the policies’ effects from everything else</h2>
+  <h2>How we compared changes across states</h2>
 
   <h3>Why not simply compare before and after?</h3>
-  <p>The simplest test asks whether shipments and deaths fell in Florida after 2010. But much else changed nationally at the same time, and a before-and-after comparison would credit the policy with all of it:</p>
-  <ul>
-    <li><strong>National changes in the drug supply.</strong> In August 2010, the same year as Florida’s policy, OxyContin was reformulated nationwide to be harder to crush and inject. In October 2014 the DEA moved hydrocodone combination products to a stricter schedule nationwide, inside Washington’s post-policy period. Both would lower shipments everywhere.</li>
-    <li><strong>The shift to heroin and fentanyl.</strong> Heroin deaths began rising nationally around 2010 and fentanyl deaths after 2013. These raise overdose deaths in every state, which could hide a real benefit of a prescribing rule.</li>
-    <li><strong>The economy and health coverage.</strong> The recovery from the 2008–09 recession and the 2014 Affordable Care Act coverage expansion changed who could see a doctor and fill a prescription.</li>
-  </ul>
-  <p>We therefore use a <strong>difference-in-differences</strong> design: we measure how much Florida changed after 2010 and subtract how much comparison states that did not adopt the policy changed over the same years. Anything that hit all of these states alike, such as the national examples above, cancels out. What remains is the extra change in Florida.</p>
-  <p>This design does not rule out everything. It cannot separate the policy from other changes in the same state at the same time. Florida’s policy was itself a package (clinic registration in 2010, statewide raids and a ban on doctors dispensing from their offices in 2011, and a prescription monitoring program in 2011), so our estimate is the effect of the package, not of one rule. It is also biased if a comparison state had its own shock: Tennessee required pain clinics to register in 2012, and Washington expanded Medicaid in 2014 while Wisconsin, one of its comparison states, did not. Finally, it relies on the comparison states continuing on the same trajectory as the treated state had the policy not happened, which we can check only for the years before the policy.</p>
+  <p>A before-and-after comparison could attribute a national change to a state rule. For example, OxyContin was reformulated nationwide in 2010, the year Florida began its crackdown. If the reformulation reduced shipments across states, part of Florida’s decline could have occurred even without its crackdown.</p>
+  <p>Difference-in-differences subtracts the change in comparison states over the same years from the change in Florida or Washington. This can account for shocks that affect both groups similarly. State-specific shocks, uneven effects of national changes, or different underlying trends can still bias the comparison. Florida’s estimate also covers a package of measures introduced across multiple years, so it cannot isolate the effect of any one measure.</p>
 
   <h3>How we chose the comparison states</h3>
-  <p>A comparison state is useful only if it was moving like the treated state before the policy. We ranked every state by how closely its opioid shipments tracked Florida’s (and, separately, Washington’s) in the years before the policy, and kept the three closest. We excluded Alaska (county boundaries changed) and Texas (its own prescribing rule began in 2007). This gave Tennessee, California and Arizona for Florida, and Massachusetts, Connecticut and Wisconsin for Washington. Before each policy, the gap between their trends and the treated state’s was small and statistically indistinguishable from zero, for both shipments and deaths.</p>
-  <p>As a check, we repeated every estimate with each treated state’s <strong>geographic neighbours</strong> (Alabama, North Carolina and South Carolina; California, Colorado and Oregon). Neighbours share regional drug markets but tracked the treated states less closely before the policies. Matched states may be distant but behaved similarly. If both groups give the same answer, the result does not depend on our choice of comparison. If they disagree, the result is not reliable.</p>
+  <p>For each policy, we ranked eligible states by how closely their shipments rose or fell before the policy. The ranking compares the shape of each state’s trend after subtracting its own pre-policy average, so states can start at different levels. The three closest states form the primary comparison. We also checked how closely their death-rate trends tracked the treated state. Appendix B and the analysis design document which counties and states were eligible.</p>
+  <p>We then reran the same analysis using three regional states per policy. These states offer a geographic comparison, although their shipment trends were less similar before the policy. Figure 2 changes only the comparison group. Agreement shows that a result persisted across these two choices. Disagreement shows how much the result depends on the comparison.</p>
 
   <h3>How we handled missing death counts</h3>
-  <p>The CDC does not publish a county’s death count in any year it is below 10. A small county therefore appears in the data only in bad years, and averaging whichever counties happen to appear would make death rates look like they rise as more counties cross the threshold. Filling the gaps with zeros, tens or averages would mean inventing numbers. Instead, we analyse deaths only in the <strong>counties that reported a count in every year from 2006 to 2015</strong>. Their rates are exact, and the same counties are compared before and after each policy. These are mostly larger counties: 27 of Florida’s 67 counties, holding 87% of its residents and 95% of its reported overdose deaths, and 12 of Washington’s 39 counties, holding 84% of its residents (Appendix B). Shipment results use every county.</p>
+  <p>CDC WONDER withholds county-year death counts below 10. We leave those counts missing. The main analysis uses the same counties in every year from 2006 to 2015, which prevents counties from entering or leaving the averages as their counts cross the threshold. Eligibility also depends on deaths after the policy, so the resulting estimates describe this selected group. In 2010, it covered 87% of Florida’s residents and 84% of Washington’s. Appendix B tests what can be learned when all counties in the study groups are included.</p>
 </section>
 
 <section>
   <div class="label">Results</div>
-  <h2>Florida’s supply and death rate fell relative to comparison states. Washington’s results depend on the comparison.</h2>
+  <h2>Florida’s shipments fell relative to comparison states. The mortality result covers a subset of counties.</h2>
   <figure>
     <img src="figures/difference_in_differences.png" alt="Four panels comparing Florida and Washington counties with their matched comparison states for opioid shipments and overdose deaths, with fitted lines before and after the policy">
     <figcaption><strong>Figure 1. After 2010, Florida’s opioid shipments turned sharply downward while its matched comparison states levelled off.</strong> Lines are separate straight-line fits before and after each policy for treated counties (blue) and comparison counties (red). Shading is a 95% confidence band; dots are yearly county averages. Year 0 is the first policy year (2010 for Florida, 2012 for Washington). Death panels use counties that report every year.</figcaption>
   </figure>
   <p><strong>Florida, shipments.</strong> Before 2010, shipments rose at the same pace in Florida and its comparison states. After 2010 Florida’s line turns sharply down while the comparison states level off. Three years after the policy, Florida’s shipments were 232 MME per resident lower relative to the comparison states, about a quarter of its 2009 level.</p>
-  <p><strong>Florida, deaths.</strong> Florida’s death rate fell from 15.5 per 100,000 in 2009 to 11.8 in 2013 while the comparison states’ rate kept rising, a relative decline of 3.8 deaths per 100,000. We see no sign that cutting the pill supply pushed total overdose deaths up in the first years. By 2015, as fentanyl spread, Florida’s rate had returned to its 2009 level, but the comparison states’ rates had risen further.</p>
-  <p><strong>Washington.</strong> Washington’s shipments drifted down after 2012, but so did its comparison states’; the relative decline of 60 MME per resident is not statistically distinguishable from zero. Washington’s death rate stayed flat at about 11–13 per 100,000. Its relative decline of 10 deaths per 100,000 comes almost entirely from Massachusetts and Connecticut, where death rates roughly doubled after 2012 as fentanyl arrived, not from any change in Washington.</p>
+  <p><strong>Florida, deaths.</strong> Among counties with published counts every year, Florida’s observed average fell from 15.5 deaths per 100,000 in 2009 to 11.8 in 2013. The fitted change relative to the matched states was −3.8 per 100,000. The suppression check in Appendix B leaves the direction of the all-county change uncertain.</p>
+  <p><strong>Washington.</strong> Washington’s shipments drifted down after 2012, but so did its comparison states’; the relative decline of 60 MME per resident is not statistically distinguishable from zero. Washington’s death rate stayed flat at about 11–13 per 100,000. Its relative decline of 10 deaths per 100,000 reflects rising death rates in the matched comparison states while Washington’s own rate stayed roughly flat.</p>
 </section>
 
 <section>
   <div class="label">Robustness</div>
-  <h2>Florida’s results hold with a different comparison group. Washington’s do not.</h2>
+  <h2>Changing comparison states has a larger effect on Washington’s estimates.</h2>
   <figure>
     <img src="figures/robustness.png" alt="Estimates and 95% confidence intervals for each treated state, outcome and comparison group">
-    <figcaption><strong>Figure 2. Florida’s estimates are nearly the same with either comparison group; Washington’s change sign or vanish.</strong> Each point is the change in the treated state relative to its comparison states, three years after versus one year before the policy. Bars are 95% confidence intervals. Blue: matched comparison states; red: neighbouring states.</figcaption>
+    <figcaption><strong>Figure 2. Florida’s estimates are nearly the same with either comparison group; Washington’s change sign or vanish.</strong> Each point is the change in the treated state relative to its comparison states, three years after versus one year before the policy. Bars are 95% confidence intervals. Blue: matched comparison states; red: regional states.</figcaption>
   </figure>
-  <p>For Florida, both comparison groups show a decline of 220–230 MME per resident in shipments and 3–4 deaths per 100,000. For Washington, the shipment estimate moves from −60 to +49 and the mortality estimate from −10 to −0.3 when we switch from matched states to neighbours. A finding that depends on which states we compare with is not evidence of a policy effect, so <strong>we draw no conclusion about Washington’s rule</strong>.</p>
+  <p>For Florida, both comparison groups show declines of about 220–230 MME per resident in shipments and 3–4 deaths per 100,000 among consistently reporting counties. For Washington, the shipment estimate moves from −60 to +49 and the mortality estimate from −10 to −0.3 when we switch from matched states to regional states. The comparison groups lead to different conclusions for Washington, so we cannot determine the direction of either policy effect.</p>
 
   <h3>Limitations</h3>
   <ul>
     <li><strong>Few states.</strong> Each comparison involves only four states. Our confidence intervals reflect variation across counties and understate the uncertainty about a state-level policy.</li>
-    <li><strong>Deaths in smaller counties.</strong> The mortality results describe counties large enough to report every year. Small rural counties, where prescription opioid misuse was often concentrated, are not included.</li>
+    <li><strong>Deaths in smaller counties.</strong> The mortality sample is defined using reporting before and after the policy. It can exclude counties whose counts fell below 10 after the policy and cannot establish a statewide mortality effect.</li>
     <li><strong>Shipments are a proxy for prescribing.</strong> DEA records show where pharmacies and practitioners received opioids, not where patients lived. People can cross county or state lines to fill prescriptions.</li>
     <li><strong>Deaths are not split by drug.</strong> Our data count unintentional drug overdoses of all kinds, so we cannot tell whether fewer prescription-opioid deaths were partly offset by more heroin or fentanyl deaths.</li>
   </ul>
@@ -117,14 +111,8 @@
   <h2>Decisions to be made</h2>
   <div class="ask">
     <p><strong>Is this evidence sufficient for you to decide whether to pursue similar prescribing regulations?</strong></p>
-    <p>If it is, the evidence supports Florida-style measures that target high-volume prescribers and clinics, and does not yet support expecting a dosing guideline alone to reduce supply or deaths.</p>
-    <p>If it is not, tell us which of the following you need, and we will extend the analysis:</p>
-    <ol>
-      <li><strong>Deaths by drug type.</strong> Separate prescription-opioid deaths from heroin and fentanyl deaths using the CDC’s detailed cause-of-death codes, to test directly whether restrictions pushed users to illicit drugs.</li>
-      <li><strong>Complete county death data.</strong> Apply for the CDC’s restricted-use mortality files, which do not suppress small counts, so that rural counties can be included.</li>
-      <li><strong>A stronger test for Washington.</strong> Build a weighted combination of many states that matches Washington’s pre-policy trends more closely than any three states, since its result currently depends on the comparison chosen.</li>
-      <li><strong>Longer follow-up.</strong> Extend the death data past 2015 to see whether Florida’s gains lasted once fentanyl spread.</li>
-    </ol>
+    <p>Florida’s shipment results can inform that decision. The mortality evidence remains limited, and Washington’s results vary with the comparison group.</p>
+    <p>If you need more evidence before deciding, tell us which question would change your decision and whether to prioritize access to complete mortality records or a stronger comparison for Washington.</p>
   </div>
 
   <h3>Sources and methods</h3>
@@ -144,7 +132,7 @@
 <section>
   <div class="label">Appendix B</div>
   <h2>Which counties the death analysis covers</h2>
-  <p>We analyse deaths only in counties with a published unintentional overdose count in every year 2006–2015, because the CDC withholds counts below 10. No missing values are filled in. The table shows how much of each state these counties represent in 2010.</p>
+  <p>We analyse deaths only in counties with a published unintentional overdose count in every year 2006–2015, because the CDC withholds counts below 10. No missing values are filled in. The table shows how much of each state these counties represent in 2010. The final column’s denominator is published deaths only.</p>
   <table>
     <thead><tr><th>State</th><th>Counties in death analysis</th><th>Share of residents</th><th>Share of reported overdose deaths</th></tr></thead>
     <tbody>
@@ -156,6 +144,15 @@
       <tr><td>California · Colorado · Oregon</td><td>29 of 58 · 7 of 64 · 6 of 36</td><td>94% · 67% · 66%</td><td>96% · 87% · 88%</td></tr>
     </tbody>
   </table>
-  <p>Our first draft averaged whichever counties reported in each year. That average rises mechanically when more counties cross the 10-death threshold, so it mixes real changes with changes in which counties are counted. The fixed set of counties used here removes that problem at the cost of leaving out smaller counties. Before each policy, death rates in these counties followed similar trends in the treated and comparison states (estimated slope gaps of 0.4 deaths per 100,000 per year or less, none statistically significant).</p>
+  <h3>All-county sensitivity to suppressed counts</h3>
+  <p>For each missing count, the possible values are 0–9. We use those limits to compute the lowest and highest possible change in the treated-versus-control gap, from one year before to three years after the policy. This comparison uses the two observed calendar years and equal county weights. The ranges reflect uncertainty from suppression alone and are separate from the fitted estimates and their confidence intervals.</p>
+  <table>
+    <thead><tr><th>Policy and years</th><th>Matched states</th><th>Regional states</th></tr></thead>
+    <tbody>
+      <tr><td>Florida, 2009 to 2013</td><td>−55.1 to +48.8</td><td>−47.3 to +43.7</td></tr>
+      <tr><td>Washington, 2011 to 2015</td><td>−73.2 to +66.4</td><td>−136.3 to +134.8</td></tr>
+    </tbody>
+  </table>
+  <p>All ranges are in deaths per 100,000 and include both declines and increases. The available data cannot establish the direction of the relative mortality change across all counties in either case.</p>
 </section>
 </html>
