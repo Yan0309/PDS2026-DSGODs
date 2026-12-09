@@ -40,11 +40,17 @@ regressions (`src/did_regression.py`) and writes:
 - `reports/did_estimates.csv`: county fixed-effects estimates of the pre-trend
   gap, level change, slope change and the 2- and 3-year difference-in-differences,
   for the pre-trend matched controls and the regional sensitivity controls;
+- `reports/figures/robustness.png`: the 3-year estimates under both comparison
+  groups side by side;
 - `reports/fitted_lines.csv`, `reports/annual_trends.csv` (yearly means, counts
   and standard errors), `reports/event_contrasts.csv` (changes relative to
-  year −1) and `reports/mortality_bounds.csv` (all-intent suppression bounds).
+  year −1) and `reports/mortality_coverage.csv` (how much of each state the
+  mortality sample covers).
 
-Suppressed overdose categories remain missing in the county panel. The memo PDF
+Suppressed overdose counts remain missing in the county panel and are never
+imputed. Mortality is analysed on the fixed set of counties that report a count
+in every year 2006–2015 (`src/mortality_sample.py`); see the analysis design for
+why. The memo PDF
 is printed from `reports/policy_memo.html` with headless Chrome.
 
 ## Rebuild the intermediate tables
