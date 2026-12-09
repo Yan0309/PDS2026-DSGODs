@@ -25,16 +25,17 @@ import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 
-from mortality_sample import MORTALITY, restrict_mortality
+from mortality_sample import MORTALITY, YEARS, restrict_mortality
 from summarize_policy_trends import POLICY_YEARS
 
 TERMS = ["T", "t", "tT", "post", "postT", "post_t", "post_tT"]
 Z95 = 1.959964
 
 
-def prepare(panel: pd.DataFrame, treated: str, controls, outcome: str) -> pd.DataFrame:
+def prepare(panel: pd.DataFrame, treated: str, controls, outcome: str,
+            sample_years=YEARS) -> pd.DataFrame:
     if outcome == MORTALITY:
-        panel = restrict_mortality(panel)
+        panel = restrict_mortality(panel, sample_years)
     data = panel[panel["state_fips"].isin((treated, *controls)) & panel["year"].between(2006, 2015)]
     data = data.dropna(subset=[outcome]).copy()
     data["y"] = data[outcome].astype(float)
@@ -72,9 +73,13 @@ def fitted_lines(panel, treated, controls, outcome) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def estimates(panel, treated, controls, outcome, horizons=(2,)) -> list[dict]:
-    """County fixed-effects estimates of the level shift, slope change and point-in-time DiD."""
-    data = prepare(panel, treated, controls, outcome)
+def estimates(panel, treated, controls, outcome, horizons=(2,), sample_years=YEARS) -> list[dict]:
+    """County fixed-effects estimates of the level shift, slope change and point-in-time DiD.
+
+    sample_years sets which years a county must report to enter the mortality
+    sample (default: every year; the pre-policy years give a robustness check).
+    """
+    data = prepare(panel, treated, controls, outcome, sample_years)
     model = _fit(data, "y ~ " + " + ".join(TERMS[1:]) + " + C(county_fips)")
     names = list(model.params.index)
     combos = {

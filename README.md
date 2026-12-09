@@ -39,20 +39,20 @@ regressions (`src/did_regression.py`) and writes:
   pre- and post-policy lines with 95% county-clustered confidence bands;
 - `reports/did_estimates.csv`: county fixed-effects estimates of the pre-trend
   gap, level change, slope change and the 2- and 3-year difference-in-differences,
-  for the pre-trend matched controls and the regional sensitivity controls;
+  for the pre-trend matched controls and the regional sensitivity controls
+  (mortality rows also repeat the estimate with the sample defined on
+  pre-policy reporting only, column `mortality_sample`);
 - `reports/figures/robustness.png`: the 3-year estimates under both comparison
   groups side by side;
 - `reports/fitted_lines.csv`, `reports/annual_trends.csv` (yearly means, counts
   and standard errors), `reports/event_contrasts.csv` (changes relative to
   year −1) and `reports/mortality_coverage.csv` (how much of each state the
-  mortality sample covers);
-- `reports/mortality_suppression_bounds.csv`: the all-county two-year
-  mortality contrast range implied by suppressed counts of 0–9.
+  mortality sample covers).
 
 Suppressed overdose counts remain missing in the county panel and are never
 imputed. Mortality is analysed on the fixed set of counties that report a count
 in every year 2006–2015 (`src/mortality_sample.py`); see the analysis design for
-why and how the all-county sensitivity check complements it. The memo PDF
+why. The memo PDF
 is printed from `reports/policy_memo.html` with headless Chrome.
 
 ## Rebuild the intermediate tables

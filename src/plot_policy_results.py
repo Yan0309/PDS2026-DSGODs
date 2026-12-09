@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 from did_regression import estimates, fitted_lines
-from mortality_sample import coverage, restrict_mortality, suppression_bounds
+from mortality_sample import coverage, restrict_mortality
 from select_controls import choose_controls, rank_candidates
 from summarize_policy_trends import OUTCOMES, POLICY_YEARS, summarize
 
@@ -127,21 +127,19 @@ def main():
         cases[state] = (name, controls, ", ".join(state_names[c] for c in controls))
     states = sorted({s for state, (_, c, _) in cases.items() for s in (state, *c, *REGIONAL[state])})
     coverage(panel, states).to_csv(args.outdir / "mortality_coverage.csv", index=False)
-    tables, lines, rows, bounds = {}, {}, [], []
+    tables, lines, rows = {}, {}, []
     for state, (_, controls, _) in cases.items():
         tables[state] = pd.DataFrame(summarize(csv_path, state, controls))
-        year = POLICY_YEARS[state]
-        for control_set, pool in (("pre-trend matched", controls), ("regional", REGIONAL[state])):
-            bounds.append({
-                "policy_state_fips": state, "control_set": control_set, "controls": " ".join(pool),
-                **suppression_bounds(panel, state, pool, year - 1, year + 3),
-            })
         for outcome in OUTCOMES:
             lines[state, outcome] = fitted_lines(panel, state, controls, outcome)
             for control_set, pool in (("pre-trend matched", controls), ("regional", REGIONAL[state])):
                 for row in estimates(panel, state, pool, outcome, HORIZONS):
-                    rows.append({"control_set": control_set, **row})
-    pd.DataFrame(bounds).to_csv(args.outdir / "mortality_suppression_bounds.csv", index=False)
+                    rows.append({"control_set": control_set, "mortality_sample": "every year", **row})
+                if outcome == "overdose_deaths_per_100k":
+                    # Robustness: define the sample on pre-policy reporting only.
+                    pre_years = range(2006, POLICY_YEARS[state])
+                    for row in estimates(panel, state, pool, outcome, HORIZONS, sample_years=pre_years):
+                        rows.append({"control_set": control_set, "mortality_sample": "pre-policy years", **row})
     workdir.cleanup()
     estimates_table = pd.DataFrame(rows)
     pd.concat(tables.values()).to_csv(args.outdir / "annual_trends.csv", index=False)

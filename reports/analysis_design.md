@@ -42,13 +42,33 @@ county equivalents. ARCOS covers 2006–2019 and the course CDC archive covers
 
 CDC WONDER withholds any county-year count below 10 and omits zeros, so a
 county appears in the death data only in years when it had at least 10
-unintentional overdose deaths. Annual averages over reporting counties can change as counties enter or leave
-the sample, even if the direction of each county’s change is unknown.
+unintentional overdose deaths. Two tempting fixes are both invalid:
 
-The fitted mortality analysis keeps counties with published counts in every year
-2006–2015. A fixed sample removes changing composition across years but
-conditions on reporting after treatment. The results describe selected
-counties and may omit counties whose deaths fell below the threshold.
+- **Averaging whichever counties report each year** (our first draft). As
+  deaths rise, more counties cross the threshold and enter the average, and
+  they enter *because* their deaths rose. The yearly average then moves for
+  reasons unrelated to any policy.
+- **Filling the gaps** with 0, 10, the mean, or a 0–9 range. Each invents data
+  the CDC chose not to publish, and in small counties a filled value becomes an
+  implausibly high rate: nine deaths in the smallest suppressed counties in our
+  comparisons would be up to 798 per 100,000, against a typical reported rate
+  of 13. Bounds built from the 0–9 range are therefore far wider than any
+  plausible policy effect and cannot inform the question.
+
+We instead use a **fixed sample of counties that report a count in every
+year 2006–2015** (`src/mortality_sample.py`). For these counties the rate is
+exact every year, and the same counties are compared before and after each
+policy, so nothing enters or leaves the sample. Nothing is imputed. The
+results describe these mostly larger counties, not every county.
+
+Because eligibility also uses post-policy years, the sample could exclude
+counties whose deaths fell below 10 after a policy. In practice this matters
+little. Compared with a sample defined on pre-policy reporting alone, it drops
+two Florida counties (1.9% of Florida's residents), two of Florida's
+comparison counties and no Washington counties. Re-estimating Florida with the
+pre-policy-defined sample gives −3.7 per 100,000 against the matched states
+(unchanged) and −2.0 (95% CI −4.1 to +0.1) against the regional states.
+
 Coverage in 2010
 (`reports/mortality_coverage.csv`):
 
@@ -60,17 +80,6 @@ Coverage in 2010
 | Massachusetts / Connecticut / Wisconsin | 9 / 5 / 7 | 94% / 88% / 44% | 96% / 88% / 84% |
 | Alabama / North Carolina / South Carolina | 5 / 18 / 12 | 34% / 55% / 64% | 48% / 65% / 89% |
 | California / Colorado / Oregon | 29 / 7 / 6 | 94% / 67% / 66% | 96% / 87% / 88% |
-
-The all-county sensitivity check uses the raw two-year contrast at event
-years −1 and +3. Each observed count is exact and each suppressed D1 count
-can range from 0 to 9. After dividing by population, we average county rates
-within each group and year. To minimize the contrast we use lower endpoints
-for treated post and control pre and upper endpoints for treated pre and
-control post. The maximum reverses those endpoints. These are bounds from
-suppression alone, without imputing a count or adding sampling uncertainty.
-The analyzed states do not include the Bedford geography exception. All four
-ranges in `reports/mortality_suppression_bounds.csv` cross zero. The direction
-of the all-county relative change is therefore unresolved.
 
 Shipment outcomes are unaffected and use every county.
 
