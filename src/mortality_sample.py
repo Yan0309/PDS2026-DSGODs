@@ -8,13 +8,15 @@ the sample once their deaths cross the threshold. Filling the withheld values
 (with 0, 10, the mean, or a 0-9 range) means inventing data, and in small
 counties a filled value turns into an implausibly high rate per resident.
 
-Instead we keep only counties that report an unintentional overdose count in
-every year from 2006 to 2015. For these counties the rate is exact in every
-year, and the same counties are compared before and after each policy, so
-movements in the average cannot come from counties entering or leaving. The
-cost is coverage: the sample is mostly larger counties. coverage() reports how
-much of each state's population they hold (87% of Florida's, 84% of
-Washington's). Eligibility uses post-policy counts as well, so the sample
+Instead we keep only counties with a median population of at least
+MIN_POPULATION over 2006-2015 that also report an unintentional overdose count
+in every year from 2006 to 2015. Below that size the CDC withholds most
+county-year counts, so the death results are scoped to counties of this size.
+For these counties the rate is exact in every year, and the same counties are
+compared before and after each policy, so movements in the average cannot come
+from counties entering or leaving. coverage() reports how much of each state's
+population they hold (87% of Florida's, 84% of Washington's). Eligibility uses
+post-policy counts as well, so the sample
 could select on the outcome; in practice this drops only two Florida counties
 (1.9% of its residents), two of its comparison counties and no Washington
 counties relative to a sample defined on pre-policy reporting alone.
@@ -26,15 +28,25 @@ import pandas as pd
 
 YEARS = range(2006, 2016)
 MORTALITY = "overdose_deaths_per_100k"
+# In the study states about 10% of county-years are withheld at or above this
+# size, against 90% below it.
+MIN_POPULATION = 100_000
+
+
+def large_counties(panel: pd.DataFrame) -> pd.Index:
+    """Counties whose median population over the study years is at least MIN_POPULATION."""
+    population = panel[panel["year"].isin(YEARS)].groupby("county_fips")["population"].median()
+    return population.index[population.ge(MIN_POPULATION)]
 
 
 def complete_counties(panel: pd.DataFrame, years=YEARS) -> pd.Index:
-    """Counties with a reported unintentional overdose count in every year."""
+    """Large counties with a reported unintentional overdose count in every year."""
     window = panel[panel["year"].isin(years)]
     # The rate exists exactly when CDC reported the county's count.
     counts = (window.loc[window[MORTALITY].notna()]
               .groupby("county_fips")["year"].nunique())
-    return counts.index[counts.eq(len(years))]
+    complete = counts.index[counts.eq(len(years))]
+    return complete[complete.isin(large_counties(panel))]
 
 
 def restrict_mortality(panel: pd.DataFrame, years=YEARS) -> pd.DataFrame:

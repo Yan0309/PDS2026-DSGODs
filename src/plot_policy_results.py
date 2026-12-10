@@ -19,7 +19,7 @@ NAMES = {"12": "Florida", "53": "Washington"}
 REGIONAL = {"12": ("01", "37", "45"), "53": ("06", "08", "41")}
 HORIZONS = (2, 3)
 LABELS = ("Retail shipments\n(MME mg per resident)",
-          "Unintentional overdose deaths per 100,000\n(counties reporting every year)")
+          "Unintentional overdose deaths per 100,000\n(counties of 100,000+ reporting every year)")
 REGIONAL_NAMES = {"12": ("Alabama", "North Carolina", "South Carolina"),
                   "53": ("California", "Colorado", "Oregon")}
 COLORS = {"treated": "#126782", "control": "#a64629"}
@@ -109,7 +109,7 @@ def main():
     parser.add_argument("--outdir", type=Path, default=Path("reports"))
     args = parser.parse_args()
     panel = pd.read_parquet(args.panel)
-    # Mortality uses only counties that report every year (see mortality_sample.py).
+    # Mortality uses only counties of 100,000+ that report every year (see mortality_sample.py).
     analysis = restrict_mortality(panel)
     workdir = tempfile.TemporaryDirectory()
     csv_path = Path(workdir.name) / "county_year_analysis.csv"

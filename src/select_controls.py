@@ -2,11 +2,13 @@
 
 Rule (applied separately to Florida and Washington):
   1. Candidate pool: the 48 other states and DC, minus Alaska, both policy
-     states, and Texas (its own prescribing rule took effect in January 2007,
-     inside the study window).
+     states, Texas (its own prescribing rule took effect in January 2007,
+     inside the study window) and Tennessee (pain clinics had to register from
+     2012, inside both post-policy windows).
   2. Eligibility: at least MIN_MORTALITY_COUNTIES counties in the fixed
-     mortality sample (counties that report an unintentional overdose count in
-     every year 2006-2015; see mortality_sample.py), so the state contributes
+     mortality sample (counties of at least 100,000 people that report an
+     unintentional overdose count in every year 2006-2015; see
+     mortality_sample.py), so the state contributes
      to the mortality comparison and its pre-trend can be checked.
   3. Ranking: root-mean-square distance between the candidate's and the treated
      state's pre-policy path of county-mean shipments per resident, after
@@ -34,7 +36,8 @@ import pandas as pd
 from mortality_sample import restrict_mortality
 
 POLICY_YEARS = {"12": 2010, "53": 2012}
-EXCLUDED = {"02", "12", "53", "48"}  # Alaska, both policy states, Texas (2007 rule)
+# Alaska, both policy states, Texas (2007 rule), Tennessee (2012 pain-clinic rule)
+EXCLUDED = {"02", "12", "53", "48", "47"}
 FIRST_YEAR = 2006
 MIN_MORTALITY_COUNTIES = 5
 N_CONTROLS = 3

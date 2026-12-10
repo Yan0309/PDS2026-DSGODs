@@ -3,7 +3,7 @@
 This Practical Data Science project compares Florida (2010) and Washington (2012)
 with three comparison states each over 2006–2015. Comparison states are chosen
 by how closely they tracked each treated state before its policy
-(`src/select_controls.py`): Tennessee, California and Arizona for Florida, and
+(`src/select_controls.py`): California, Arizona and Pennsylvania for Florida, and
 Massachusetts, Connecticut and Wisconsin for Washington. The
 [stakeholder memo](reports/policy_memo.pdf) contains the results. The
 [analysis design](reports/analysis_design.md) records outcome definitions, data
@@ -50,8 +50,9 @@ regressions (`src/did_regression.py`) and writes:
   mortality sample covers).
 
 Suppressed overdose counts remain missing in the county panel and are never
-imputed. Mortality is analysed on the fixed set of counties that report a count
-in every year 2006–2015 (`src/mortality_sample.py`); see the analysis design for
+imputed. Mortality is analysed on the fixed set of counties with at least
+100,000 residents that report a count in every year 2006–2015
+(`src/mortality_sample.py`); see the analysis design for
 why. The memo PDF
 is printed from `reports/policy_memo.html` with headless Chrome.
 
