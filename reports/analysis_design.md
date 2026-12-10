@@ -55,19 +55,29 @@ unintentional overdose deaths. Two tempting fixes are both invalid:
   of 13. Bounds built from the 0–9 range are therefore far wider than any
   plausible policy effect and cannot inform the question.
 
-We instead use a **fixed sample of counties that report a count in every
-year 2006–2015** (`src/mortality_sample.py`). For these counties the rate is
-exact every year, and the same counties are compared before and after each
-policy, so nothing enters or leaves the sample. Nothing is imputed. The
-results describe these mostly larger counties, not every county.
+The death results have two scope conditions (`src/mortality_sample.py`):
+
+1. **Population size.** Only counties with a median population of at least
+   100,000 over 2006–2015. The floor sits where missing counts become
+   uncommon: across the states in this analysis, about 90% of county-year
+   counts are withheld below 100,000 people and about 10% at or above it.
+   Below that size there is too little published data to measure a rate, so
+   the results do not describe small or rural counties.
+2. **Suppressed death counts.** Within those counties, only the ones that
+   report a count in every year 2006–2015. For these counties the rate is
+   exact every year, and the same counties are compared before and after each
+   policy, so nothing enters or leaves the sample. Nothing is imputed.
 
 Because eligibility also uses post-policy years, the sample could exclude
 counties whose deaths fell below 10 after a policy. In practice this matters
 little. Compared with a sample defined on pre-policy reporting alone, it drops
-two Florida counties (1.9% of Florida's residents), two of Florida's
-comparison counties and no Washington counties. Re-estimating Florida with the
-pre-policy-defined sample gives −3.7 per 100,000 against the matched states
-(unchanged) and −2.0 (95% CI −4.1 to +0.1) against the regional states.
+two Florida counties (1.9% of Florida's residents) and no Washington
+counties. Each Florida regression gains those two counties plus a few in its
+comparison states: 83 to 88 counties against the matched states and 59 to 63
+against the regional states. Re-estimating Florida with the
+pre-policy-defined sample gives −4.6 per 100,000 (95% CI −6.5 to −2.6)
+against the matched states, close to the main −4.7, and −2.3 (95% CI −4.3
+to −0.2) against the regional states.
 
 Coverage in 2010
 (`reports/mortality_coverage.csv`):
@@ -76,10 +86,10 @@ Coverage in 2010
 | --- | --- | --- | --- |
 | Florida | 27 of 67 | 87% | 95% |
 | Washington | 12 of 39 | 84% | 95% |
-| Tennessee / California / Arizona | 7 / 29 / 5 | 45% / 94% / 87% | 60% / 96% / 92% |
+| California / Arizona / Pennsylvania | 28 / 5 / 23 | 94% / 87% / 75% | 95% / 92% / 91% |
 | Massachusetts / Connecticut / Wisconsin | 9 / 5 / 7 | 94% / 88% / 44% | 96% / 88% / 84% |
-| Alabama / North Carolina / South Carolina | 5 / 18 / 12 | 34% / 55% / 64% | 48% / 65% / 89% |
-| California / Colorado / Oregon | 29 / 7 / 6 | 94% / 67% / 66% | 96% / 87% / 88% |
+| Alabama / North Carolina / South Carolina | 5 / 16 / 11 | 34% / 53% / 62% | 48% / 59% / 86% |
+| California / Colorado / Oregon | 28 / 7 / 6 | 94% / 67% / 66% | 95% / 87% / 88% |
 
 Shipment outcomes are unaffected and use every county.
 
@@ -103,10 +113,14 @@ states with an explicit, reproducible rule (`src/select_controls.py`, full
 ranking in `reports/control_selection.csv`) instead of by geography alone.
 
 1. **Candidate pool.** All other states and DC, excluding Alaska (county
-   changes), the two policy states, and Texas, whose own prescribing
-   regulation took effect in January 2007 inside our study window.
+   changes), the two policy states, Texas, whose own prescribing
+   regulation took effect in January 2007 inside our study window, and
+   Tennessee, which required pain clinics to register from 2012, inside both
+   post-policy windows. A state that changes its own rules during the
+   comparison window cannot stand in for the policy state without a policy.
 2. **Eligibility.** At least five counties in the fixed mortality sample
-   (reporting a count in every year 2006–2015), so that the state contributes
+   (at least 100,000 people and reporting a count in every year 2006–2015),
+   so that the state contributes
    to the mortality comparison and its pre-trend can be checked.
 3. **Ranking.** For each candidate we take the yearly county-mean shipments
    per resident over the pre-policy years (2006–2009 for Florida, 2006–2011
@@ -121,13 +135,15 @@ ranking in `reports/control_selection.csv`) instead of by geography alone.
 
 | Treated state | Selected controls (rank) | Pre-trend gap in shipments, b3 (MME per resident per year) | Pre-trend gap in mortality, b3 (per 100,000 per year) |
 | --- | --- | --- | --- |
-| Florida (pre-period slope +70 MME/yr) | Tennessee (1), California (2), Arizona (3) | +7.0 (SE 11.9, p = 0.56) | +0.32 (SE 0.40, p = 0.43) |
+| Florida (pre-period slope +70 MME/yr) | California (1), Arizona (2), Pennsylvania (3) | +20.7 (SE 11.6, p = 0.08) | +0.21 (SE 0.38, p = 0.58) |
 | Washington (pre-period slope +10 MME/yr) | Massachusetts (1), Connecticut (2), Wisconsin (3) | −10.9 (SE 7.8, p = 0.16) | +0.27 (SE 0.26, p = 0.29) |
 
 The b3 column is the estimated difference between treated and control
 pre-policy slopes from the county fixed-effects regression below. For both
-states and both outcomes it is small and statistically indistinguishable
-from zero. The regional comparison groups used in the first draft did not
+states and both outcomes it is not statistically different from zero at the
+5% level. Florida's shipment gap is the largest (Florida rose about 21 MME
+per resident per year faster, p = 0.08), so its shipment estimate should be
+read with that in mind. The regional comparison groups used in the first draft did not
 pass this check for shipments. Alabama, North Carolina and South Carolina grew
 47 MME per resident per year more slowly than Florida (p < 0.001), and
 California, Colorado and Oregon grew 34 MME per year faster than Washington
@@ -140,11 +156,12 @@ Caveats the stakeholder should know:
   no shocks of their own after the policy date. Mortality rose in Washington’s matched comparison group after 2012. That rise produces Washington's large relative mortality decline
   (−10.1 per 100,000) while Washington’s own rate stayed roughly flat; against Western
   neighbours the estimate is −0.3. We therefore call Washington's mortality
-  result inconclusive. Florida's relative mortality decline is similar with
-  both comparison groups (−3.8 and −3.0 per 100,000).
+  result inconclusive. Florida's relative mortality decline appears with
+  both comparison groups (−4.7 and −2.8 per 100,000), and so does its
+  shipment decline (−137 and −224 MME per resident), though the sizes differ.
 - The selected states are not geographic neighbours. Comparison states could also change their opioid policies during the study period.
-- Counties are weighted equally, so states with many counties (Tennessee 95,
-  Wisconsin 72) carry more weight than states with few (Connecticut 8,
+- Counties are weighted equally, so states with many counties (Wisconsin 72,
+  Pennsylvania 67) carry more weight than states with few (Connecticut 8,
   Massachusetts 14).
 
 ## Estimation and figures
