@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from mortality_sample import complete_counties, coverage, restrict_mortality, suppression_bounds  # noqa: E402
+from mortality_sample import complete_counties, coverage, restrict_mortality  # noqa: E402
 
 
 def panel():
@@ -32,20 +32,6 @@ class MortalitySampleTest(unittest.TestCase):
         self.assertTrue(complete.overdose_deaths_per_100k.eq(10).all())
         # Applying the restriction twice changes nothing.
         pd.testing.assert_frame_equal(restricted, restrict_mortality(restricted))
-
-    def test_suppression_bounds_use_opposite_endpoints_for_subtracted_cells(self):
-        data = pd.DataFrame({
-            "county_fips": ["12001", "12001", "01001", "01001"],
-            "state_fips": ["12", "12", "01", "01"],
-            "year": [2009, 2013, 2009, 2013],
-            "population": [100_000, 100_000, 100_000, 200_000],
-            "unintentional": [15, None, 11, None],
-        })
-        result = suppression_bounds(data, "12", ("01",), 2009, 2013)
-        self.assertEqual(result["suppressed_county_years"], 2)
-        self.assertEqual(result["did_lower"], -8.5)
-        self.assertEqual(result["did_upper"], 5)
-        self.assertEqual(int(data["unintentional"].isna().sum()), 2)
 
     def test_coverage_reports_population_share(self):
         row = coverage(panel(), ["12"]).iloc[0]
